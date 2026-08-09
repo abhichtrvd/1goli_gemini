@@ -1,0 +1,22 @@
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Databases & local sqlite files
+*.db
+*.sqlite3
+
+# Models & vector builds
+pgvector_src/
+models/
+
+# Logs
+*.log
