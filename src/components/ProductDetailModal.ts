@@ -4,10 +4,91 @@ import { SELLER_SCORECARDS } from '../mockData';
 export function renderProductDetailModal(
   product: Product,
   selectedPotency: Potency,
-  selectedOfferId: string
+  selectedOfferId: string,
+  isMultiSeller: boolean = false
 ): string {
   const activeOffer = product.sellerOffers.find(o => o.id === selectedOfferId) || product.sellerOffers[0];
   const scorecard = SELLER_SCORECARDS[activeOffer.sellerId];
+
+  const multiSellerLadderHtml = `
+    <!-- Multi-Seller Price Comparison Ladder (Core 1goli Differentiator) -->
+    <div class="seller-ladder-box">
+      <div class="ladder-header">
+        <div class="ladder-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          Multi-Seller Price & SLA Comparison Ladder (${product.sellerOffers.length} Licensed Stores)
+        </div>
+        <span style="font-size:0.6875rem; color:var(--color-success-emerald); font-weight:700;">
+          Live Verified Pricing
+        </span>
+      </div>
+
+      ${product.sellerOffers.map((offer, idx) => {
+        const isSelected = offer.id === activeOffer.id;
+        let badgeHtml = '';
+        if (idx === 0) {
+          badgeHtml = '<span class="seller-badge-pill" style="background:#1A6B54; color:#FFFFFF; font-weight:700; padding:2px 8px; border-radius:4px; font-size:10px;">★ Featured Offer (Buy Box)</span>';
+        } else if (offer.badgeType === 'best_price') {
+          badgeHtml = '<span class="seller-badge-pill badge-best-price">Lowest Price</span>';
+        } else if (offer.badgeType === 'fastest_sla') {
+          badgeHtml = '<span class="seller-badge-pill badge-fastest-sla">Fastest 2-Hr Delivery</span>';
+        } else if (offer.badgeType === 'official') {
+          badgeHtml = '<span class="seller-badge-pill badge-top-rated">Official Depot</span>';
+        }
+
+        return `
+        <div class="seller-offer-row ${isSelected ? 'selected' : ''}" data-action="select-seller-offer" data-offer-id="${offer.id}">
+          <div class="seller-meta">
+            <div class="seller-name-row">
+              <input type="radio" name="pdp_seller" ${isSelected ? 'checked' : ''} />
+              <span>${offer.sellerName}</span>
+              ${badgeHtml}
+            </div>
+            <div class="seller-score-summary">
+              ${offer.sellerCity} &bull; SLA: <strong>${offer.deliverySla}</strong> &bull; Batch Exp: ${offer.batchExpiry}
+            </div>
+          </div>
+
+          <div class="seller-price-col">
+            <div class="seller-offer-price">&#8377;${offer.price}</div>
+            <div class="seller-offer-sla">${offer.discountPercent}% OFF</div>
+          </div>
+        </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  const singleSellerDirectBoxHtml = `
+    <!-- Single-Seller Certified Direct Fulfillment Box -->
+    <div class="single-seller-fulfillment-box" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:var(--radius-md); padding:16px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+        <div>
+          <span style="background:#0F172A; color:#38BDF8; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            1GOLI DIRECT VERIFIED DISPENSING
+          </span>
+          <h3 style="font-size:1.05rem; font-weight:700; color:var(--color-primary-900); margin:8px 0 2px;">
+            ${activeOffer.sellerName}
+          </h3>
+          <div style="font-size:0.75rem; color:var(--color-text-secondary);">
+            Central Licensed Depot (${activeOffer.sellerCity}) &bull; Batch Exp: <strong>${activeOffer.batchExpiry}</strong>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.375rem; font-weight:800; color:var(--color-primary-900);">&#8377;${activeOffer.price}</div>
+          <div style="font-size:0.75rem; color:var(--color-success-emerald); font-weight:700;">${activeOffer.discountPercent}% OFF</div>
+          <div style="font-size:0.6875rem; color:var(--color-text-muted); text-decoration:line-through;">MRP &#8377;${product.mrp}</div>
+        </div>
+      </div>
+      <div style="font-size:0.6875rem; color:#0369A1; background:#E0F2FE; padding:6px 10px; border-radius:4px; display:flex; align-items:center; gap:6px; margin-top:10px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        <span>Single-Seller Mode Active: Standard central warehouse fulfillment with sealed batch assurance.</span>
+      </div>
+    </div>
+  `;
 
   return `
   <div class="modal-overlay active" id="pdp-modal-overlay">
@@ -37,7 +118,7 @@ export function renderProductDetailModal(
           </div>
         </div>
 
-        <!-- Right: Details, Multi-Seller Price Comparison Ladder, and Cart Actions -->
+        <!-- Right: Details, Price Comparison Ladder or Single Seller Box, and Cart Actions -->
         <div>
           <div style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase;">
             ${product.brand} &bull; ${product.form}
@@ -66,51 +147,11 @@ export function renderProductDetailModal(
             </div>
           </div>
 
-          <!-- Multi-Seller Price Comparison Ladder (Core 1goli Differentiator) -->
-          <div class="seller-ladder-box">
-            <div class="ladder-header">
-              <div class="ladder-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                </svg>
-                Multi-Seller Price & SLA Comparison Ladder (${product.sellerOffers.length} Licensed Stores)
-              </div>
-              <span style="font-size:0.6875rem; color:var(--color-success-emerald); font-weight:700;">
-                Live Verified Pricing
-              </span>
-            </div>
-
-            ${product.sellerOffers.map(offer => {
-              const isSelected = offer.id === activeOffer.id;
-              let badgeHtml = '';
-              if (offer.badgeType === 'best_price') badgeHtml = '<span class="seller-badge-pill badge-best-price">Lowest Price</span>';
-              if (offer.badgeType === 'fastest_sla') badgeHtml = '<span class="seller-badge-pill badge-fastest-sla">Fastest 2-Hr Delivery</span>';
-              if (offer.badgeType === 'official') badgeHtml = '<span class="seller-badge-pill badge-top-rated">Official Depot</span>';
-
-              return `
-              <div class="seller-offer-row ${isSelected ? 'selected' : ''}" data-action="select-seller-offer" data-offer-id="${offer.id}">
-                <div class="seller-meta">
-                  <div class="seller-name-row">
-                    <input type="radio" name="pdp_seller" ${isSelected ? 'checked' : ''} />
-                    <span>${offer.sellerName}</span>
-                    ${badgeHtml}
-                  </div>
-                  <div class="seller-score-summary">
-                    ${offer.sellerCity} &bull; SLA: <strong>${offer.deliverySla}</strong> &bull; Batch Exp: ${offer.batchExpiry}
-                  </div>
-                </div>
-
-                <div class="seller-price-col">
-                  <div class="seller-offer-price">&#8377;${offer.price}</div>
-                  <div class="seller-offer-sla">${offer.discountPercent}% OFF</div>
-                </div>
-              </div>
-              `;
-            }).join('')}
-          </div>
+          <!-- Fulfillment View: Multi-Seller Ladder vs Single-Seller Box -->
+          ${isMultiSeller ? multiSellerLadderHtml : singleSellerDirectBoxHtml}
 
           <!-- Customer-Visible Seller Transparency Scorecard -->
-          ${scorecard ? `
+          ${scorecard && isMultiSeller ? `
           <div class="seller-scorecard-modal">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div style="font-size:0.8125rem; font-weight:700; color:var(--color-primary-900);">
@@ -125,70 +166,35 @@ export function renderProductDetailModal(
               </div>
               <div class="score-stat-box">
                 <div class="score-stat-val">${scorecard.onTimeDeliverySla}%</div>
-                <div class="score-stat-lbl">On-Time Dispatch</div>
+                <div class="score-stat-lbl">On-Time SLA</div>
               </div>
               <div class="score-stat-box">
-                <div class="score-stat-val">&#9733; ${scorecard.customerRating}</div>
-                <div class="score-stat-lbl">${scorecard.totalReviews.toLocaleString()} Verified Reviews</div>
+                <div class="score-stat-val">${scorecard.coldChainComplianceScore}%</div>
+                <div class="score-stat-lbl">Cold-Chain Audited</div>
               </div>
             </div>
           </div>
           ` : ''}
 
-          <!-- Action Buttons -->
-          <div style="display:flex; gap:10px; margin-top:20px;">
-            <button class="btn-card-add" id="btn-pdp-add-to-cart" style="flex:2; padding:14px; font-size:1rem; justify-content:center;">
+          <!-- Add to Cart & Trust Callout -->
+          <div style="margin-top:20px; display:flex; gap:12px;">
+            <button class="btn-card-add" id="pdp-btn-add-cart" style="flex:1; padding:12px 20px; font-size:1rem; border-radius:var(--radius-md);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M12 5v14M5 12h14"/>
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
-              Add to Cart (&nbsp;&#8377;${activeOffer.price}&nbsp;)
+              Add to Cart &bull; &#8377;${activeOffer.price}
             </button>
-            <button class="btn-card-pdp" id="btn-pdp-notify-drop" style="flex:1; padding:14px; font-size:0.8125rem;">
-              Notify Price Drop
+            <button class="btn-search-voice" id="pdp-btn-express-buy" title="1-Click Express Checkout" style="padding:12px 18px; border-radius:var(--radius-md); background:var(--color-secondary-600); color:#000; font-weight:700;">
+              Instant Buy
             </button>
           </div>
 
-          <!-- Structured & Human-Verified Remedy Information -->
-          <div class="remedy-spec-box">
-            <h4 style="font-size:0.9375rem; color:var(--color-primary-900); margin-bottom:8px;">
-              Structured Clinical Specifications
-            </h4>
-            <div class="remedy-spec-row">
-              <div class="remedy-spec-label">Composition</div>
-              <div class="remedy-spec-val">${product.fullComposition}</div>
-            </div>
-            <div class="remedy-spec-row">
-              <div class="remedy-spec-label">Indications</div>
-              <div class="remedy-spec-val">${product.indicativeUses.join(', ')}</div>
-            </div>
-            <div class="remedy-spec-row">
-              <div class="remedy-spec-label">Dosage Guide</div>
-              <div class="remedy-spec-val">${product.dosageGuide}</div>
-            </div>
-            <div class="remedy-spec-row">
-              <div class="remedy-spec-label">AI Safety Notice</div>
-              <div class="remedy-spec-val" style="color:var(--color-alert-amber);">${product.safetyWarning}</div>
-            </div>
+          <div style="margin-top:14px; display:flex; align-items:center; gap:8px; font-size:0.75rem; color:var(--color-text-muted);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            256-Bit SSL Encrypted &bull; Direct Manufacturer Sealed &bull; 7-Day Easy Replacement
           </div>
-
-          <!-- Frequently Paired Remedies with Plain-Language Explanations -->
-          ${product.frequentlyPaired && product.frequentlyPaired.length > 0 ? `
-          <div style="margin-top:20px; background-color:var(--color-surface-alt); border-radius:var(--radius-md); padding:12px;">
-            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-primary-900); margin-bottom:6px;">
-              Frequently Paired by Homeopathic Doctors
-            </div>
-            ${product.frequentlyPaired.map(p => `
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8125rem; margin-top:6px;">
-                <div>
-                  <strong>${p.name}</strong> &mdash; <span style="color:var(--color-text-secondary);">${p.reason}</span>
-                </div>
-                <button class="btn-card-add" data-action="quick-add" data-product-id="${p.id}" style="padding:4px 10px; font-size:0.75rem;">
-                  + Add &#8377;${p.price}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-          ` : ''}
         </div>
       </div>
     </div>

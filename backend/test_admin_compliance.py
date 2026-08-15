@@ -6,11 +6,14 @@ Schedule H allopathic licensing, pharmacist-only prescription reviews, and immut
 
 import sys
 import os
+import json
 import asyncio
 import httpx
 from sqlalchemy import text
-from .database import SessionLocal, PlatformSetting, PlatformAuditLog, Seller, SellerDocument, CatalogProduct, OrderPrescription, init_db
-from .main import app, seed_database_defaults
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from backend.database import SessionLocal, PlatformSetting, PlatformAuditLog, Seller, SellerDocument, CatalogProduct, OrderPrescription, init_db
+from backend.main import app, seed_database_defaults
 
 
 async def run_admin_compliance_tests():
@@ -21,6 +24,14 @@ async def run_admin_compliance_tests():
     init_db()
     db = SessionLocal()
     seed_database_defaults(db)
+    from backend.admin_service import DEFAULT_PLATFORM_SETTINGS
+    for k, v in DEFAULT_PLATFORM_SETTINGS.items():
+        s = db.query(PlatformSetting).filter(PlatformSetting.key == k).first()
+        if s:
+            s.value = json.dumps(v)
+        else:
+            db.add(PlatformSetting(key=k, value=json.dumps(v)))
+    db.commit()
     db.close()
 
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
@@ -265,5 +276,9 @@ async def run_admin_compliance_tests():
     print("="*75 + "\n")
 
 
-if __name__ == "__main__":
+def test_super_admin_compliance():
     asyncio.run(run_admin_compliance_tests())
+
+
+if __name__ == "__main__":
+    test_super_admin_compliance()

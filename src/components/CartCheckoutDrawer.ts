@@ -49,13 +49,25 @@ export function renderCartCheckoutDrawer(
             <button class="btn-search-submit" id="btn-cart-browse" style="padding:10px 24px;">Browse Remedies</button>
           </div>
         ` : `
-          <!-- Multi-Seller Consolidated Dispatch Preview -->
-          <div style="background-color:var(--color-primary-50); border-radius:var(--radius-md); padding:10px 12px; margin-bottom:14px; font-size:0.75rem; color:var(--color-primary-900);">
-            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:2px;">
-              <span>Consolidated Hyperlocal Dispatch</span>
-              <span style="color:var(--color-success-emerald);">SLA: Today by 3:30 PM</span>
+          <!-- Shiprocket 3PL Multi-Carrier Real-Time Serviceability & SLA Badge -->
+          <div style="background: linear-gradient(135deg, rgba(240, 253, 244, 0.9) 0%, rgba(230, 249, 238, 0.9) 100%); border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px; font-size: 0.78125rem; color: #166534;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 4px;">
+              <span style="display: flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5">
+                  <rect x="1" y="3" width="15" height="13"></rect>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+                Shiprocket 3PL Logistics
+              </span>
+              <span style="background-color: #15803d; color: #ffffff; padding: 2px 7px; border-radius: 9999px; font-size: 0.6875rem; font-weight: 700;">
+                Delhivery / BlueDart SLA: 24-48 Hrs
+              </span>
             </div>
-            <div>Delivering to Pincode <strong>${currentPincode}</strong> via Hyperlocal Cold-Chain Courier</div>
+            <div style="color: #15803d; line-height: 1.35;">
+              Delivering to Pincode <strong>${currentPincode}</strong> from nearest allocated seller hub with live AWB tracking & tamper-evident packaging.
+            </div>
           </div>
 
           <!-- Cart Items List -->
@@ -114,15 +126,56 @@ export function renderCartCheckoutDrawer(
             </div>
           </div>
 
-          <!-- Payment Options (Prioritizing UPI for India) -->
-          <div style="margin-top:20px;">
-            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-primary-900); margin-bottom:8px;">
-              Select Payment Method (UPI Default):
+          <!-- Address Intelligence & 1-Click Saved Address Module (GoKwik-Style) -->
+          <div style="background: white; border: 1px solid var(--color-border-medium); border-radius: var(--radius-md); padding: 12px; margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div style="font-size: 0.8125rem; font-weight: 700; color: var(--color-primary-900); display: flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Delivery Address (Auto-Intelligence)
+              </div>
+              <span class="status-pill status-active" style="font-size: 0.6875rem;">1-CLICK READY</span>
+            </div>
+            <div style="font-size: 0.78125rem; color: var(--color-text-secondary); line-height: 1.4;">
+              <strong style="color: var(--color-primary-900);">Abhishek Chaturvedi</strong> &bull; +91 9876543210<br/>
+              Flat 402, Green Glen Heights, Connaught Place, New Delhi &bull; <strong>110001</strong>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button style="padding: 4px 10px; font-size: 0.6875rem; border: 1px solid var(--color-border-medium); border-radius: var(--radius-sm); background: #f8fafc; cursor: pointer;">
+                Change Address
+              </button>
+              <button style="padding: 4px 10px; font-size: 0.6875rem; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); background: #f0fdf4; color: #166534; font-weight: 700; cursor: pointer;">
+                &#10003; Primary Verified
+              </button>
+            </div>
+          </div>
+
+          <!-- Seller Coupon / Promotion Box -->
+          <div style="margin-top: 14px; display: flex; gap: 8px;">
+            <input type="text" id="input-cart-coupon" placeholder="Enter Promo / Seller Coupon (e.g. RECK15)" style="flex: 1; padding: 8px 12px; font-size: 0.78125rem; border: 1px solid var(--color-border-medium); border-radius: var(--radius-sm);" />
+            <button class="btn-search-submit" style="padding: 8px 16px; font-size: 0.75rem; background: var(--color-primary-700);">Apply</button>
+          </div>
+
+          <!-- Payment Options (Razorpay India Gateway Integration + COD RTO Gating) -->
+          <div style="margin-top:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div style="font-size:0.8125rem; font-weight:700; color:var(--color-primary-900);">
+                Select Payment Method:
+              </div>
+              <div style="display:flex; align-items:center; gap:4px; font-size:0.6875rem; color:#16a34a; font-weight:700;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                </svg>
+                COD RTO Risk: LOW (0.0% RTO Risk)
+              </div>
             </div>
             <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
-              <label style="border:1px solid var(--color-primary-600); background-color:var(--color-primary-50); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">
-                <input type="radio" name="payment_mode" value="UPI_AUTO" checked />
-                <span>UPI FastPay (QR / VPA)</span>
+              <label style="border:1.5px solid var(--color-primary-600); background-color:var(--color-primary-50); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                <input type="radio" name="payment_mode" value="UPI" checked />
+                <span>UPI (Instant 5% OFF)</span>
+              </label>
+              <label style="border:1px solid var(--color-border-medium); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">
+                <input type="radio" name="payment_mode" value="COD" />
+                <span>Cash on Delivery (1-Tap)</span>
               </label>
               <label style="border:1px solid var(--color-border-medium); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">
                 <input type="radio" name="payment_mode" value="CARDS" />
@@ -130,11 +183,7 @@ export function renderCartCheckoutDrawer(
               </label>
               <label style="border:1px solid var(--color-border-medium); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">
                 <input type="radio" name="payment_mode" value="NETBANKING" />
-                <span>NetBanking (HDFC/ICICI)</span>
-              </label>
-              <label style="border:1px solid var(--color-border-medium); border-radius:var(--radius-sm); padding:8px 10px; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">
-                <input type="radio" name="payment_mode" value="COD" />
-                <span>Cash on Delivery</span>
+                <span>NetBanking / Wallets</span>
               </label>
             </div>
           </div>

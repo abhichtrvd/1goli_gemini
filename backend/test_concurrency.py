@@ -9,11 +9,13 @@ import asyncio
 import httpx
 import time
 from sqlalchemy import text
-from .database import SessionLocal, Inventory, IdempotencyRecord, OrderRecord, init_db
-from .main import app, seed_database_defaults
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from backend.database import SessionLocal, Inventory, IdempotencyRecord, OrderRecord, init_db
+from backend.main import app, seed_database_defaults
 
 
-async def test_concurrent_idempotency(base_url: str):
+async def _async_test_concurrent_idempotency():
     """
     Test 1: Fires 10 simultaneous requests with the EXACT SAME idempotency key.
     Verifies that all 10 return the exact same order_id, and stock is decremented exactly ONCE.
@@ -60,7 +62,7 @@ async def test_concurrent_idempotency(base_url: str):
     print("-> Result: [PASSED] Guaranteed zero double-charging verified under concurrent load.")
 
 
-async def test_atomic_stock_contention(base_url: str):
+async def _async_test_atomic_stock_contention():
     """
     Test 2: High-contention race condition test.
     Initializes stock = 1 for a product. Fires 10 simultaneous requests each with a UNIQUE idempotency key.
@@ -114,18 +116,26 @@ async def test_atomic_stock_contention(base_url: str):
     print("-> Result: [PASSED] Atomic database-level conditional update verified. Zero overselling.")
 
 
-async def main():
+def test_concurrent_idempotency():
     init_db()
     db = SessionLocal()
     seed_database_defaults(db)
     db.close()
+    asyncio.run(_async_test_concurrent_idempotency())
 
-    await test_concurrent_idempotency("http://test")
-    await test_atomic_stock_contention("http://test")
-    print("\n" + "="*70)
-    print("ALL CONCURRENCY AND ATOMIC IDEMPOTENCY TESTS COMPLETED SUCCESSFULLY!")
-    print("="*70 + "\n")
+
+def test_atomic_stock_contention():
+    init_db()
+    db = SessionLocal()
+    seed_database_defaults(db)
+    db.close()
+    asyncio.run(_async_test_atomic_stock_contention())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    print("Running test suite directly...")
+    test_concurrent_idempotency()
+    test_atomic_stock_contention()
+    print("\n" + "="*70)
+    print("ALL CONCURRENCY AND ATOMIC IDEMPOTENCY TESTS COMPLETED SUCCESSFULLY!")
+    print("="*70 + "\n")

@@ -18,5 +18,8 @@ __pycache__/
 pgvector_src/
 models/
 
-# Logs
+# Logs & temp scratch
 *.log
+scratch/
+.cache_embeddings/
+node_modules/

@@ -39,34 +39,33 @@ class DatabaseIdempotencyService:
         If affected rowcount is 0, it indicates insufficient stock or a concurrent race condition,
         and immediately aborts with HTTP 409 Conflict.
         """
-        with _STOCK_MUTEX:
-            for item in items:
-                product_id = item["product_id"]
-                seller_id = item.get("seller_id", "seller-apex")
-                qty = item.get("qty", 1)
+        for item in items:
+            product_id = item["product_id"]
+            seller_id = item.get("seller_id", "seller-apex")
+            qty = item.get("qty", 1)
 
-                # Atomic conditional SQL execution
-                sql = text("""
-                    UPDATE inventory 
-                    SET stock = stock - :qty 
-                    WHERE product_id = :product_id 
-                      AND seller_id = :seller_id 
-                      AND stock >= :qty
-                """)
+            # Atomic conditional SQL execution
+            sql = text("""
+                UPDATE inventory 
+                SET stock = stock - :qty 
+                WHERE product_id = :product_id 
+                  AND seller_id = :seller_id 
+                  AND stock >= :qty
+            """)
 
-                result = db.execute(
-                    sql,
-                    {"qty": qty, "product_id": product_id, "seller_id": seller_id}
+            result = db.execute(
+                sql,
+                {"qty": qty, "product_id": product_id, "seller_id": seller_id}
+            )
+
+            if result.rowcount == 0:
+                # Concurrent conflict or stock exhausted
+                db.rollback()
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Stock reservation failed for item '{product_id}' (seller '{seller_id}'). Insufficient stock or concurrent race condition prevented."
                 )
-
-                if result.rowcount == 0:
-                    # Concurrent conflict or stock exhausted
-                    db.rollback()
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail=f"Stock reservation failed for item '{product_id}' (seller '{seller_id}'). Insufficient stock or concurrent race condition prevented."
-                    )
-            # Do NOT commit here — keep open as part of single atomic checkout transaction
+        # Do NOT commit here — keep open as part of single atomic checkout transaction
 
     def record_completed_checkout(
         self,

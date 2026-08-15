@@ -13,8 +13,10 @@ from typing import Dict, Any, List
 import httpx
 from concurrent.futures import ProcessPoolExecutor
 from sqlalchemy import text
-from .database import SessionLocal, Inventory, PlatformSetting, init_db, engine, DATABASE_URL
-from .main import app, seed_database_defaults
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from backend.database import SessionLocal, Inventory, PlatformSetting, init_db, engine, DATABASE_URL
+from backend.main import app, seed_database_defaults
 
 
 async def _async_checkout(idempotency_key: str, product_id: str, seller_id: str):

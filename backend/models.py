@@ -209,18 +209,186 @@ class AgentCheckoutRequest(BaseModel):
     items: List[AgentCartItem]
     delivery_pincode: str
     payment_mode: str = "UPI_AUTO"
+    customer_id: Optional[str] = "cust-abhishek"
+    customer_name: Optional[str] = "Abhishek Roy"
     prescription_id: Optional[str] = None
     prescription_url: Optional[str] = None
 
 
 class CheckoutResponse(BaseModel):
     order_id: str
-    idempotency_key: str
+    idempotency_key: Optional[str] = None
     status: str
     total_amount: float
-    delivery_estimate: str
-    carrier: str
+    delivery_estimate: Optional[str] = "Tomorrow by 11:00 AM"
+    carrier: Optional[str] = "Shiprocket Express (Cold Chain)"
     allocated_seller_id: Optional[str] = None
     allocated_seller_name: Optional[str] = None
     requires_rx_approval: bool = False
+    requires_prescription: Optional[bool] = False
+    message: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+# ---------------------------------------------------------
+# Part C: Amazon Seller Central Schemas (Tier 1)
+# ---------------------------------------------------------
+
+class SellerDashboardMetrics(BaseModel):
+    seller_id: str
+    seller_name: str
+    is_synthetic_fixture: bool
+    status: str
+    period: str = "Last 30 Days"
+    gross_revenue: float
+    total_orders: int
+    units_sold: int
+    pending_dispatch: int
+    active_listings: int
+    out_of_stock_listings: int
+    average_order_value: float
+    top_selling_skus: List[Dict[str, Any]]
+    sales_trend_daily: List[Dict[str, Any]]
+    traffic_views_total: int
+    buy_box_win_rate: float = 0.0
+    buy_box_won_skus: int = 0
+    buy_box_total_skus: int = 0
+    buy_box_details: List[Dict[str, Any]] = []
+
+
+class AccountHealthMetricsResponse(BaseModel):
+    seller_id: str
+    seller_name: str
+    composite_score: float  # 0 to 100
+    health_status: str  # HEALTHY, AT_RISK, CRITICAL
+    needs_admin_review: bool
+    review_notes: Optional[str] = None
+    
+    # Specific metric rates vs configurable targets
+    order_defect_rate: float
+    odr_target_max: float
+    odr_status: str  # GOOD, WARNING, CRITICAL
+    
+    late_shipment_rate: float
+    lsr_target_max: float
+    lsr_status: str
+    
+    cancellation_rate: float
+    cr_target_max: float
+    cr_status: str
+    
+    rx_compliance_rate: float
+    rx_target_min: float
+    rx_status: str
+    
+    authenticity_rate: float
+    authenticity_target_min: float
+    authenticity_status: str
+    
+    thresholds_source: str = "platform_settings (Admin Configurable)"
+    policy_action_summary: str
+
+
+class BulkInventoryItem(BaseModel):
+    product_id: str
+    stock: int = Field(ge=0, description="Available sellable inventory count")
+    price: float = Field(gt=0, description="Offered selling price in INR")
+    mrp: float = Field(gt=0, description="Maximum Retail Price in INR")
+    batch_expiry: Optional[str] = "06/2029"
+    delivery_sla: Optional[str] = "Tomorrow by 11:00 AM"
+
+
+class BulkRowResult(BaseModel):
+    row_index: int
+    product_id: str
+    status: str  # SUCCESS, FAILED
+    error_message: Optional[str] = None
+    updated_price: Optional[float] = None
+    updated_stock: Optional[int] = None
+
+
+class BulkInventoryUploadRequest(BaseModel):
+    seller_id: str
+    items: List[BulkInventoryItem]
+
+
+class BulkInventoryUploadResponse(BaseModel):
+    seller_id: str
+    transaction_status: str  # COMMITTED, ROLLED_BACK
+    total_rows_submitted: int
+    successful_updates: int
+    failed_rows: int
+    row_reports: List[BulkRowResult]
+    summary_message: str
+
+
+class ReturnItemResponse(BaseModel):
+    return_id: str
+    order_id: str
+    seller_id: str
+    customer_id: str
+    product_id: str
+    product_name: str
+    quantity: int
+    refund_amount: float
+    return_reason: str
+    evidence_image: Optional[str] = None
+    status: str
+    inspection_condition: Optional[str] = None
+    is_restocked: bool
     created_at: str
+    settled_at: Optional[str] = None
+
+
+class ReturnInspectionRequest(BaseModel):
+    action: str = Field(description="APPROVE_AND_REFUND or REJECT_RETURN")
+    condition: str = Field(default="RESTOCKABLE_SEALED", description="RESTOCKABLE_SEALED, DAMAGED_DISCARD, TAMPERED")
+    inspector_id: str = "seller-admin"
+    inspection_notes: Optional[str] = "Inspection verified condition"
+
+
+class ReturnInspectionResponse(BaseModel):
+    return_id: str
+    status: str
+    is_restocked: bool
+    refund_amount: float
+    payout_adjustment_id: Optional[str] = None
+    payout_reversal_status: str
+    message: str
+
+
+class SellerSettlementResponse(BaseModel):
+    payout_id: str
+    seller_id: str
+    cycle_code: str
+    period_start: str
+    period_end: str
+    gross_gmv: float
+    platform_commission_rate: float
+    commission_fee: float
+    gst_on_commission: float
+    total_clawbacks: float
+    net_disbursement: float
+    payout_status: str
+    utr_reference: Optional[str] = None
+    settled_at: Optional[str] = None
+    adjustments: List[Dict[str, Any]] = []
+
+
+class CustomerReorderItem(BaseModel):
+    product_id: str
+    name: str
+    hindi_name: str
+    brand: str
+    category: str
+    image: str
+    last_ordered_date: str
+    days_since_last_order: int
+    estimated_depletion_days: int
+    recommended_potency: str
+    recommended_seller_id: str
+    recommended_price: float
+    mrp: float
+    is_refill_due: bool
+    order_id: str
+

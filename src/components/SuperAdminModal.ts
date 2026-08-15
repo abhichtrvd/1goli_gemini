@@ -58,7 +58,19 @@ export function renderSuperAdminModal(
           </button>
           <button class="admin-tab-btn ${activeTab === 'prescriptions' ? 'active' : ''}" onclick="window.switchAdminTab('prescriptions')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Prescription Queue (${prescriptions.length})
+            Prescriptions (${prescriptions.length})
+          </button>
+          <button class="admin-tab-btn ${activeTab === 'import' ? 'active' : ''}" onclick="window.switchAdminTab('import')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Catalog Import (CSV/Excel)
+          </button>
+          <button class="admin-tab-btn ${activeTab === 'images' ? 'active' : ''}" onclick="window.switchAdminTab('images')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Licensed Image Queue
+          </button>
+          <button class="admin-tab-btn ${activeTab === 'integrations' ? 'active' : ''}" onclick="window.switchAdminTab('integrations')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4 7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 2.5 1.55L16.5 14.6a1.78 1.78 0 0 0 0-3.2z"/><path d="M21 12h-3"/></svg>
+            Integrations (API Keys)
           </button>
           <button class="admin-tab-btn ${activeTab === 'audit' ? 'active' : ''}" onclick="window.switchAdminTab('audit')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -389,6 +401,215 @@ function renderTabContent(
               `).join('')}
             </tbody>
           </table>
+        </div>
+      `;
+
+    case "import":
+      return `
+        <div class="admin-section-header">
+          <h3>Master Catalog Ingestion (Fast CSV / Excel Import)</h3>
+          <p class="admin-section-desc">Bulk import products with dynamic column mapping, live dry-run validation, and two-stage duplicate detection (Exact SKU update &ge; 85% fuzzy match duplicate gating).</p>
+        </div>
+
+        <div style="background-color: var(--color-bg-subtle); border: 2px dashed var(--color-primary-300); border-radius: var(--radius-md); padding: 30px; text-align: center; margin-bottom: 20px;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary-600)" stroke-width="2" style="margin-bottom: 10px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <h4 style="font-size: 1rem; color: var(--color-primary-900); margin-bottom: 6px;">Drag & Drop Master Catalog File (CSV / XLSX / XLS)</h4>
+          <p style="font-size: 0.8125rem; color: var(--color-text-secondary); margin-bottom: 16px;">
+            Auto-detects columns: SKU, Product Name, Brand, Category, Potency, MRP, Selling Price, Indications.
+          </p>
+          <input type="file" id="catalog-file-input" accept=".csv, .xlsx, .xls" style="display:none;" />
+          <button class="btn-search-submit" onclick="document.getElementById('catalog-file-input').click()" style="padding: 9px 22px; font-size: 0.8125rem;">
+            Choose Local File
+          </button>
+        </div>
+
+        <div class="admin-data-card" style="margin-bottom: 20px;">
+          <h4 style="font-size: 0.875rem; font-weight: 700; color: var(--color-primary-900); margin-bottom: 12px;">Two-Stage Duplicate Prevention Strategy</h4>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.75rem;">
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); padding: 12px;">
+              <strong style="color: #166534; display: block; margin-bottom: 4px;">1. Exact Match Updates</strong>
+              Matches on SKU / Barcode / MPN. Automatically updates pricing, MRP, and descriptions without duplicating SKU IDs.
+            </div>
+            <div style="background: #fefce8; border: 1px solid #fef08a; border-radius: var(--radius-sm); padding: 12px;">
+              <strong style="color: #854d0e; display: block; margin-bottom: 4px;">2. Fuzzy Match Duplicates (&ge;85%)</strong>
+              Flags identical remedies with altered spelling/case for admin review to prevent duplicate drug clutter.
+            </div>
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 12px;">
+              <strong style="color: #1e40af; display: block; margin-bottom: 4px;">3. Clean New Records</strong>
+              Creates verified new formulations with vector embeddings automatically generated for instant semantic search.
+            </div>
+          </div>
+        </div>
+      `;
+
+    case "images":
+      return `
+        <div class="admin-section-header">
+          <h3>Licensed Product Image Queue & Sourcing Hub</h3>
+          <p class="admin-section-desc">Searches authorized brand asset repositories (Dr. Reckeweg, Schwabe India, SBL). Enforces AI quality gates, strict watermark preservation, and branded typography fallbacks.</p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-search-submit" style="padding: 7px 16px; font-size: 0.75rem;">All Pending Review (4)</button>
+            <button class="admin-tab-btn" style="padding: 7px 16px; font-size: 0.75rem;">Dr. Reckeweg Depot</button>
+            <button class="admin-tab-btn" style="padding: 7px 16px; font-size: 0.75rem;">Schwabe India Depot</button>
+          </div>
+          <button class="btn-search-submit" style="background: #16a34a; padding: 7px 16px; font-size: 0.75rem;">
+            &#10003; Bulk Approve All High-Confidence (&ge;95%)
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+          <!-- Candidate 1 -->
+          <div class="admin-data-card" style="display: flex; gap: 14px; align-items: flex-start;">
+            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300" style="width: 100px; height: 100px; object-fit: contain; border-radius: var(--radius-sm); background: #f8fafc; border: 1px solid var(--color-border-light);" />
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <h5 style="font-size: 0.8125rem; font-weight: 700; color: var(--color-primary-900); margin: 0 0 2px;">Nux Vomica Dilution 200CH</h5>
+                  <div style="font-size: 0.6875rem; color: var(--color-text-muted);">Source: Dr. Reckeweg Official Brand Depot (Bensheim / Noida)</div>
+                </div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem;">AI Quality: 96%</span>
+              </div>
+              <div style="font-size: 0.6875rem; color: var(--color-text-secondary); margin: 6px 0;">
+                Resolution: 800&times;800 &bull; Clean Background: Yes &bull; Watermark Altered: No
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="btn-search-submit" style="padding: 4px 12px; font-size: 0.6875rem; background: #16a34a;">Approve Image</button>
+                <button class="modal-close-btn" style="position:static; padding: 4px 10px; font-size: 0.6875rem; border: 1px solid var(--color-border-medium);">Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candidate 2 -->
+          <div class="admin-data-card" style="display: flex; gap: 14px; align-items: flex-start;">
+            <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=300" style="width: 100px; height: 100px; object-fit: contain; border-radius: var(--radius-sm); background: #f8fafc; border: 1px solid var(--color-border-light);" />
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <h5 style="font-size: 0.8125rem; font-weight: 700; color: var(--color-primary-900); margin: 0 0 2px;">Dr. Reckeweg R1 Drops</h5>
+                  <div style="font-size: 0.6875rem; color: var(--color-text-muted);">Source: Dr. Reckeweg Official Brand Depot (Bensheim / Noida)</div>
+                </div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem;">AI Quality: 98%</span>
+              </div>
+              <div style="font-size: 0.6875rem; color: var(--color-text-secondary); margin: 6px 0;">
+                Resolution: 1000&times;1000 &bull; Clean Background: Yes &bull; Watermark Altered: No
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="btn-search-submit" style="padding: 4px 12px; font-size: 0.6875rem; background: #16a34a;">Approve Image</button>
+                <button class="modal-close-btn" style="position:static; padding: 4px 10px; font-size: 0.6875rem; border: 1px solid var(--color-border-medium);">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+    case "integrations":
+      return `
+        <div class="admin-section-header">
+          <h3>Admin-Configurable Third-Party Integration Layer</h3>
+          <p class="admin-section-desc">Manage API credentials, provider swaps, sandbox/live modes, and run safe read-only test connection handshakes. All credentials encrypted at rest with AES-256.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 14px;">
+          
+          <!-- Card 1: Payment Gateway -->
+          <div class="admin-data-card" style="padding: 16px; border: 1px solid var(--color-border-medium); border-radius: var(--radius-md); background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem; margin-bottom: 4px; display: inline-block;">PAYMENT GATEWAY</span>
+                <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--color-primary-900); margin: 0;">Razorpay India</h4>
+              </div>
+              <span class="status-pill" style="background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 0.6875rem;">SANDBOX MODE</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Key ID: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">rzp_test_••••••••58ff</code><br/>
+              Webhook: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">whsec_••••••••2026</code>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-search-submit" style="padding: 6px 14px; font-size: 0.75rem; background: var(--color-primary-700);" onclick="window.testIntegrationConnection('payment_gateway')">
+                Test Connection
+              </button>
+              <button class="modal-close-btn" style="position:static; padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--color-border-medium);">
+                Configure
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: 3PL Logistics -->
+          <div class="admin-data-card" style="padding: 16px; border: 1px solid var(--color-border-medium); border-radius: var(--radius-md); background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem; margin-bottom: 4px; display: inline-block;">LOGISTICS & 3PL</span>
+                <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--color-primary-900); margin: 0;">Shiprocket APIv2</h4>
+              </div>
+              <span class="status-pill" style="background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 0.6875rem;">SANDBOX MODE</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Hub: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">Bareilly Central (243001)</code><br/>
+              Token: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">sr_test_••••••••2026</code>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-search-submit" style="padding: 6px 14px; font-size: 0.75rem; background: var(--color-primary-700);" onclick="window.testIntegrationConnection('logistics_3pl')">
+                Test Connection
+              </button>
+              <button class="modal-close-btn" style="position:static; padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--color-border-medium);">
+                Configure
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 3: AI Engine -->
+          <div class="admin-data-card" style="padding: 16px; border: 1px solid var(--color-border-medium); border-radius: var(--radius-md); background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem; margin-bottom: 4px; display: inline-block;">AI & EMBEDDINGS</span>
+                <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--color-primary-900); margin: 0;">Google Gemini 1.5</h4>
+              </div>
+              <span class="status-pill status-active" style="font-size: 0.6875rem;">ACTIVE</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Model: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">gemini-1.5-pro</code><br/>
+              API Key: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">AIzaSy••••••••gine</code>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-search-submit" style="padding: 6px 14px; font-size: 0.75rem; background: var(--color-primary-700);" onclick="window.testIntegrationConnection('ai_brain')">
+                Test Connection
+              </button>
+              <button class="modal-close-btn" style="position:static; padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--color-border-medium);">
+                Configure
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 4: Doctor Video -->
+          <div class="admin-data-card" style="padding: 16px; border: 1px solid var(--color-border-medium); border-radius: var(--radius-md); background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                <span class="status-pill status-active" style="font-size: 0.6875rem; margin-bottom: 4px; display: inline-block;">DOCTOR VIDEO</span>
+                <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--color-primary-900); margin: 0;">LiveKit WebRTC</h4>
+              </div>
+              <span class="status-pill status-active" style="font-size: 0.6875rem;">ONLINE</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Endpoint: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">wss://video.1goli.com</code><br/>
+              API Key: <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">livekit_••••••••ideo</code>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-search-submit" style="padding: 6px 14px; font-size: 0.75rem; background: var(--color-primary-700);" onclick="window.testIntegrationConnection('doctor_video')">
+                Test Connection
+              </button>
+              <button class="modal-close-btn" style="position:static; padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--color-border-medium);">
+                Configure
+              </button>
+            </div>
+          </div>
+
         </div>
       `;
 

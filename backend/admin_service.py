@@ -35,7 +35,15 @@ DEFAULT_PLATFORM_SETTINGS = {
     "siddha_enabled": False,
     "devices_enabled": False,
     "otc_general_enabled": False,
-    "pharmacist_only_rx_review": False
+    "pharmacist_only_rx_review": False,
+    "health_threshold_odr_target": 1.0,
+    "health_threshold_lsr_target": 4.0,
+    "health_threshold_cr_target": 2.5,
+    "health_threshold_rx_compliance_target": 100.0,
+    "health_threshold_authenticity_target": 99.0,
+    "auto_suspend_on_critical_health": False,
+    "platform_commission_fee_rate": 0.08,
+    "platform_fee_refundable_on_return": True
 }
 
 # Strict Seller Lifecycle State Machine Transitions

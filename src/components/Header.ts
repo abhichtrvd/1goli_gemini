@@ -48,6 +48,9 @@ export function renderHeader(
           <button class="header-action-btn" id="btn-open-agent-api" style="color:#93C5FD; padding:2px 8px; font-size:0.75rem;">
             Agentic API
           </button>
+          <button class="header-action-btn" id="btn-open-seller-central" style="background:#16463C; color:#A7F3D0; border:1px solid #2C7A65; padding:2px 10px; font-size:0.75rem; border-radius:4px; font-weight:700; display:flex; align-items:center; gap:4px;">
+            <span>📦</span> Seller Central
+          </button>
           <button class="header-action-btn" id="btn-open-super-admin" style="background:#1E293B; color:#F59E0B; border:1px solid #F59E0B; padding:2px 10px; font-size:0.75rem; border-radius:4px; font-weight:700; display:flex; align-items:center; gap:4px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             Super Admin
